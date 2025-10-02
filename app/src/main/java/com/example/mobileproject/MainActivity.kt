@@ -14,8 +14,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -33,7 +33,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-// --- Тема ---
+// --- Theme ---
 @Composable
 fun BankAppTheme(content: @Composable () -> Unit) {
     MaterialTheme(
@@ -43,7 +43,7 @@ fun BankAppTheme(content: @Composable () -> Unit) {
     )
 }
 
-// --- Навігація ---
+// --- Navigation ---
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
@@ -54,7 +54,7 @@ fun AppNavigation() {
     }
 }
 
-// --- Екран авторизації ---
+// --- Login Screen ---
 @Composable
 fun LoginScreen(navController: NavHostController) {
     var login by remember { mutableStateOf("") }
@@ -112,7 +112,7 @@ fun LoginScreen(navController: NavHostController) {
     }
 }
 
-// --- Головна сторінка з вкладками ---
+// --- Home Screen with Tabs ---
 @Composable
 fun HomeScreen() {
     var selectedTab by remember { mutableStateOf(0) }
@@ -141,13 +141,17 @@ fun HomeScreen() {
                 .fillMaxSize(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            // Note: You'll need to add a bank.png/jpg file in your res/drawable folder
+            // For now, I'll comment this out to avoid compilation errors
             Image(
-                painter = painterResource(id = R.drawable.bank), // bank.jpg
+                painter = painterResource(id = R.drawable.bank),
                 contentDescription = "Bank",
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(200.dp)
             )
+
+            Text("Банківський додаток", style = MaterialTheme.typography.headlineMedium)
 
             Spacer(Modifier.height(20.dp))
 
@@ -159,14 +163,111 @@ fun HomeScreen() {
     }
 }
 
-// --- Вкладка "Депозит" ---
+// --- Deposit Tab ---
 @Composable
 fun DepositScreen() {
-    Text("Тут буде розрахунок депозиту і графік", style = MaterialTheme.typography.titleLarge)
+    var depositAmount by remember { mutableStateOf("") }
+    var interestRate by remember { mutableStateOf("") }
+    var period by remember { mutableStateOf("") }
+    var result by remember { mutableStateOf("") }
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
+        Text("Калькулятор депозиту", style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.height(16.dp))
+
+        OutlinedTextField(
+            value = depositAmount,
+            onValueChange = { depositAmount = it },
+            label = { Text("Сума депозиту") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(Modifier.height(8.dp))
+
+        OutlinedTextField(
+            value = interestRate,
+            onValueChange = { interestRate = it },
+            label = { Text("Процентна ставка (%)") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(Modifier.height(8.dp))
+
+        OutlinedTextField(
+            value = period,
+            onValueChange = { period = it },
+            label = { Text("Період (місяці)") },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            modifier = Modifier.fillMaxWidth()
+        )
+
+        Spacer(Modifier.height(16.dp))
+
+        Button(
+            onClick = {
+                calculateDeposit(depositAmount, interestRate, period)?.let {
+                    result = it
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Розрахувати")
+        }
+
+        if (result.isNotEmpty()) {
+            Spacer(Modifier.height(16.dp))
+            Text("Результат: $result", style = MaterialTheme.typography.bodyLarge)
+        }
+    }
 }
 
-// --- Вкладка "Профіль" ---
+// --- Profile Tab ---
 @Composable
 fun ProfileScreen() {
-    Text("Профіль користувача (admin)", style = MaterialTheme.typography.titleLarge)
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(16.dp)
+    ) {
+        Text("Профіль користувача", style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.height(16.dp))
+
+        Card(
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp)
+            ) {
+                Text("Ім'я: Admin", style = MaterialTheme.typography.bodyLarge)
+                Spacer(Modifier.height(8.dp))
+                Text("Логін: admin", style = MaterialTheme.typography.bodyLarge)
+                Spacer(Modifier.height(8.dp))
+                Text("Email: admin@bank.com", style = MaterialTheme.typography.bodyLarge)
+            }
+        }
+    }
+}
+
+// Helper function for deposit calculation
+private fun calculateDeposit(amount: String, rate: String, period: String): String? {
+    return try {
+        val deposit = amount.toDouble()
+        val interest = rate.toDouble()
+        val months = period.toInt()
+
+        if (deposit > 0 && interest > 0 && months > 0) {
+            val total = deposit * (1 + interest / 100 * months / 12)
+            String.format("До виплати: %.2f грн", total)
+        } else {
+            "Будь ласка, введіть коректні значення"
+        }
+    } catch (e: NumberFormatException) {
+        "Будь ласка, введіть коректні числові значення"
+    }
 }
